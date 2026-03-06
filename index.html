@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Club Mariscal López • Resumen del Evento 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root{
       --bg:#f4f7fb;
@@ -11,49 +12,115 @@
       --text:#1f2937;
       --muted:#6b7280;
       --line:rgba(15,23,42,.10);
-
       --blue:#1e88e5;
       --amber:#f9a825;
       --purple:#6a1b9a;
       --shadow: 0 10px 25px rgba(0,0,0,.08);
       --radius:18px;
     }
-    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,system-ui,Arial,sans-serif}
-    body{background:var(--bg);color:var(--text);padding:24px}
-    .wrap{max-width:1100px;margin:0 auto}
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Inter,Segoe UI,system-ui,Arial,sans-serif;
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+      padding:24px;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+    }
+
     header{
-      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
       margin-bottom:18px;
     }
-    .title h1{font-size:30px;font-weight:800;letter-spacing:.2px}
-    .title p{margin-top:6px;color:var(--muted)}
-    .actions{display:flex; gap:10px; flex-wrap:wrap}
+
+    .title h1{
+      font-size:30px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .title p{
+      margin-top:6px;
+      color:var(--muted);
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
     .btn{
-      border:1px solid var(--line); background:var(--card);
-      padding:10px 12px; border-radius:12px; cursor:pointer;
+      border:1px solid var(--line);
+      background:var(--card);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
       box-shadow:0 6px 18px rgba(0,0,0,.06);
       font-weight:600;
+      transition:.2s ease;
     }
-    .btn:hover{transform:translateY(-1px)}
+
+    .btn:hover{
+      transform:translateY(-1px);
+    }
+
     .tag{
-      display:inline-block; padding:6px 10px; border-radius:999px;
-      background:rgba(30,136,229,.10); color:var(--blue); font-weight:700; font-size:12px;
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(30,136,229,.10);
+      color:var(--blue);
+      font-weight:700;
+      font-size:12px;
       border:1px solid rgba(30,136,229,.18);
       margin-top:10px;
     }
 
     .cards{
-      display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:16px;
-      margin:18px 0 18px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(220px,1fr));
+      gap:16px;
+      margin:18px 0;
     }
+
     .card{
-      background:var(--card); border-radius:var(--radius); padding:18px 18px 16px;
-      box-shadow:var(--shadow); border:1px solid var(--line);
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px 18px 16px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--line);
       min-height:110px;
-      display:flex; flex-direction:column; justify-content:center;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
     }
-    .card .lbl{color:var(--muted); font-weight:700; font-size:13px}
-    .card .val{margin-top:10px; font-size:26px; font-weight:900; letter-spacing:.2px}
+
+    .card .lbl{
+      color:var(--muted);
+      font-weight:700;
+      font-size:13px;
+    }
+
+    .card .val{
+      margin-top:10px;
+      font-size:26px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+
     .card.ing{border-top:4px solid var(--blue)}
     .card.egr{border-top:4px solid var(--amber)}
     .card.sal{border-top:4px solid var(--purple)}
@@ -61,28 +128,95 @@
     .card.egr .val{color:var(--amber)}
     .card.sal .val{color:var(--purple)}
 
-    .grid{
-      display:grid; grid-template-columns:1fr 1fr; gap:16px;
+    .charts-top{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      margin:18px 0 20px;
     }
+
+    .chart-panel,
     .panel{
-      background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+      background:var(--card);
+      border-radius:22px;
+      box-shadow:var(--shadow);
       border:1px solid var(--line);
       padding:16px;
     }
+
+    .chart-panel h2,
     .panel h2{
-      font-size:16px; font-weight:900; margin-bottom:10px;
-      display:flex; align-items:center; justify-content:space-between;
+      font-size:16px;
+      font-weight:900;
+      margin-bottom:14px;
     }
+
+    .chart-box{
+      position:relative;
+      height:260px;
+      max-width:650px;
+      margin:20px auto;
+    }
+
+    .ingresos-bloque{
+      display:grid;
+      grid-template-columns:360px 1fr;
+      gap:26px;
+      margin:30px 0 40px 0;
+      align-items:start;
+    }
+
+    .egresos-bloque{
+      margin-top:50px;
+    }
+
     .sum{
-      font-size:13px; color:var(--muted); font-weight:800;
-      padding:6px 10px; border-radius:999px; border:1px solid var(--line);
+      font-size:13px;
+      color:var(--muted);
+      font-weight:800;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
       background:#fff;
     }
-    table{width:100%; border-collapse:collapse}
-    th,td{padding:10px 10px; border-bottom:1px solid var(--line); font-size:14px}
-    th{color:var(--muted); text-align:left; font-size:12px; letter-spacing:.3px; text-transform:uppercase}
-    td:last-child, th:last-child{text-align:right}
-    .note{color:var(--muted); font-size:12px; margin-top:10px; line-height:1.35}
+
+    .panel-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      font-size:14px;
+    }
+
+    th{
+      color:var(--muted);
+      text-align:left;
+      font-size:12px;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+
+    td:last-child, th:last-child{
+      text-align:right;
+    }
+
+    .note{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:10px;
+      line-height:1.35;
+    }
 
     .footer{
       margin-top:16px;
@@ -92,22 +226,87 @@
       padding:14px 16px;
       color:var(--muted);
       font-size:12px;
-      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
     }
 
     @media (max-width: 900px){
       .cards{grid-template-columns:1fr}
-      .grid{grid-template-columns:1fr}
+      .ingresos-bloque{grid-template-columns:1fr}
       header{flex-direction:column}
       .actions{width:100%}
+      .chart-box{
+        max-width:100%;
+      }
     }
 
-    /* Modo impresión (PDF) */
     @media print{
-      body{background:#fff;padding:0}
-      .btn{display:none}
-      .panel,.card{box-shadow:none}
-      .wrap{max-width:100%; padding:16px}
+      body{
+        background:#fff;
+        padding:0;
+      }
+
+      .btn{
+        display:none;
+      }
+
+      .panel,
+      .card,
+      .chart-panel{
+        box-shadow:none;
+      }
+
+      .wrap{
+        max-width:100%;
+        padding:16px;
+      }
+
+      .chart-box{
+        height:220px;
+        max-width:620px;
+        margin:18px auto 24px;
+      }
+
+      .chart-panel,
+      .panel,
+      .card,
+      table,
+      tr,
+      td,
+      th,
+      .ingresos-bloque,
+      .egresos-bloque{
+        break-inside:avoid;
+        page-break-inside:avoid;
+      }
+
+      h1, h2{
+        break-after:avoid;
+        page-break-after:avoid;
+      }
+
+      .salto-pagina-egresos{
+        break-before:page;
+        page-break-before:always;
+      }
+
+      .ingresos-bloque{
+        grid-template-columns:300px 1fr;
+        align-items:start;
+        gap:24px;
+        margin:26px 0 40px 0;
+        margin-bottom:40px;
+      }
+
+      .egresos-bloque{
+        margin-top:60px;
+      }
+
+      .footer{
+        margin-top:12px;
+      }
     }
   </style>
 </head>
@@ -140,12 +339,28 @@
       </div>
     </section>
 
-    <section class="grid">
+    <section class="charts-top">
+      <div class="chart-panel">
+        <h2>Resumen General</h2>
+        <div class="chart-box">
+          <canvas id="chartResumen"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="ingresos-bloque">
+      <div class="chart-panel">
+        <h2>Distribución de Ingresos</h2>
+        <div class="chart-box">
+          <canvas id="chartIngresos"></canvas>
+        </div>
+      </div>
+
       <div class="panel">
-        <h2>
-          <span>Detalle de Ingresos</span>
+        <div class="panel-head">
+          <h2 style="margin-bottom:0;">Detalle de Ingresos</h2>
           <span class="sum" id="sumIng">Total: Gs. 0</span>
-        </h2>
+        </div>
         <table>
           <thead>
             <tr>
@@ -158,12 +373,21 @@
         </table>
         <div class="note">* Montos en guaraníes (Gs.).</div>
       </div>
+    </section>
+
+    <section class="egresos-bloque salto-pagina-egresos">
+      <div class="chart-panel" style="margin-bottom:20px;">
+        <h2>Detalle de Egresos</h2>
+        <div class="chart-box">
+          <canvas id="chartEgresos"></canvas>
+        </div>
+      </div>
 
       <div class="panel">
-        <h2>
-          <span>Detalle de Egresos</span>
+        <div class="panel-head">
+          <h2 style="margin-bottom:0;">Detalle de Egresos</h2>
           <span class="sum" id="sumEgr">Total: Gs. 0</span>
-        </h2>
+        </div>
         <table>
           <thead>
             <tr>
@@ -184,7 +408,6 @@
   </div>
 
   <script>
-    // ✅ Datos (tu hoja)
     const datos = {
       evento: "Evento 2026",
       ingresos: [
@@ -193,7 +416,7 @@
         { concepto: "Cantina", detalle: "", monto: 3500000 },
         { concepto: "Trago", detalle: "", monto: 300000 },
         { concepto: "Estacionamiento", detalle: "", monto: 560000 },
-        { concepto: "Alquiler silla + Picada", detalle: "", monto: 120000 },
+        { concepto: "Alquiler silla + Picada", detalle: "", monto: 120000 }
       ],
       egresos: [
         { concepto: "Carne", detalle: "140 kilos", monto: 6720000 },
@@ -202,20 +425,18 @@
         { concepto: "Parrillero", detalle: "", monto: 400000 },
         { concepto: "Apa.", detalle: "", monto: 200000 },
         { concepto: "Ensalada", detalle: "", monto: 325000 },
-        { concepto: "Basurero / Productos limpieza (det. / cepillo)", detalle: "", monto: 320000 },
+        { concepto: "Basurero / Productos limpieza", detalle: "", monto: 320000 },
         { concepto: "Servilleta", detalle: "", monto: 50000 },
         { concepto: "Pago limpieza baño", detalle: "", monto: 150000 },
-        { concepto: "Torta / bandejita / tenedor / vela / servilleta", detalle: "", monto: 300000 },
+        { concepto: "Torta / bandejita / tenedor", detalle: "", monto: 300000 },
         { concepto: "Cartulina / Marcador / etc.", detalle: "", monto: 30000 },
-        { concepto: "Carbón", detalle: "", monto: 80000 },
+        { concepto: "Carbón", detalle: "", monto: 80000 }
       ]
     };
 
-    // Helpers
     const gs = (n) => "Gs. " + (n || 0).toLocaleString("es-ES");
     const sum = (arr) => arr.reduce((a, x) => a + (Number(x.monto) || 0), 0);
 
-    // Render
     document.getElementById("eventoTag").textContent = datos.evento;
 
     const totalIng = sum(datos.ingresos);
@@ -230,7 +451,7 @@
     document.getElementById("sumEgr").textContent = "Total: " + gs(totalEgr);
 
     const tbIngresos = document.getElementById("tbIngresos");
-    const tbEgresos  = document.getElementById("tbEgresos");
+    const tbEgresos = document.getElementById("tbEgresos");
 
     tbIngresos.innerHTML = datos.ingresos.map(x => `
       <tr>
@@ -248,7 +469,6 @@
       </tr>
     `).join("");
 
-    // Copiar resumen
     document.getElementById("btnCopiar").addEventListener("click", async () => {
       const txt =
 `${datos.evento}
@@ -263,10 +483,140 @@ Ganancia: ${gs(totalSal)}`;
       }
     });
 
-    // Marca de tiempo
     const now = new Date();
     document.getElementById("marcaTiempo").textContent =
       "Generado: " + now.toLocaleString("es-ES");
+
+    new Chart(document.getElementById("chartResumen"), {
+      type: "bar",
+      data: {
+        labels: ["Ingresos", "Egresos", "Saldo"],
+        datasets: [{
+          label: "Monto en Gs.",
+          data: [totalIng, totalEgr, totalSal],
+          backgroundColor: ["#1e88e5", "#f9a825", "#6a1b9a"],
+          borderRadius: 8,
+          barThickness: 45,
+          maxBarThickness: 50
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+          padding: {
+            left: 40,
+            right: 40,
+            top: 8,
+            bottom: 0
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => gs(ctx.raw)
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: {
+              display: false
+            }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => "Gs. " + Number(value).toLocaleString("es-ES")
+            }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("chartIngresos"), {
+      type: "doughnut",
+      data: {
+        labels: datos.ingresos.map(x => x.concepto),
+        datasets: [{
+          data: datos.ingresos.map(x => x.monto),
+          backgroundColor: [
+            "#1e88e5",
+            "#e53935",
+            "#43a047",
+            "#f9a825",
+            "#8e24aa",
+            "#fb8c00"
+          ],
+          borderColor: "#ffffff",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              padding: 12,
+              boxWidth: 12,
+              font: {
+                size: 10
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.label}: ${gs(ctx.raw)}`
+            }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("chartEgresos"), {
+      type: "bar",
+      data: {
+        labels: datos.egresos.map(x => x.concepto),
+        datasets: [{
+          label: "Egresos",
+          data: datos.egresos.map(x => x.monto),
+          backgroundColor: "#f9a825",
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+          padding: {
+            left: 10,
+            right: 10,
+            top: 8,
+            bottom: 0
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => gs(ctx.raw)
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => "Gs. " + Number(value).toLocaleString("es-ES")
+            }
+          }
+        }
+      }
+    });
   </script>
 </body>
 </html>
