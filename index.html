@@ -1,31 +1,273 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Club Mariscal López • Resumen del Evento 2026</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:rgba(15,23,42,.10);
 
-  <title>Control Financiero</title>
+      --blue:#1e88e5;
+      --amber:#f9a825;
+      --purple:#6a1b9a;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,system-ui,Arial,sans-serif}
+    body{background:var(--bg);color:var(--text);padding:24px}
+    .wrap{max-width:1100px;margin:0 auto}
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .title h1{font-size:30px;font-weight:800;letter-spacing:.2px}
+    .title p{margin-top:6px;color:var(--muted)}
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--line); background:var(--card);
+      padding:10px 12px; border-radius:12px; cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,.06);
+      font-weight:600;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .tag{
+      display:inline-block; padding:6px 10px; border-radius:999px;
+      background:rgba(30,136,229,.10); color:var(--blue); font-weight:700; font-size:12px;
+      border:1px solid rgba(30,136,229,.18);
+      margin-top:10px;
+    }
 
-  <!-- Estilos -->
-  <link rel="stylesheet" href="styles.css" />
+    .cards{
+      display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:16px;
+      margin:18px 0 18px;
+    }
+    .card{
+      background:var(--card); border-radius:var(--radius); padding:18px 18px 16px;
+      box-shadow:var(--shadow); border:1px solid var(--line);
+      min-height:110px;
+      display:flex; flex-direction:column; justify-content:center;
+    }
+    .card .lbl{color:var(--muted); font-weight:700; font-size:13px}
+    .card .val{margin-top:10px; font-size:26px; font-weight:900; letter-spacing:.2px}
+    .card.ing{border-top:4px solid var(--blue)}
+    .card.egr{border-top:4px solid var(--amber)}
+    .card.sal{border-top:4px solid var(--purple)}
+    .card.ing .val{color:var(--blue)}
+    .card.egr .val{color:var(--amber)}
+    .card.sal .val{color:var(--purple)}
 
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    .grid{
+      display:grid; grid-template-columns:1fr 1fr; gap:16px;
+    }
+    .panel{
+      background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+      border:1px solid var(--line);
+      padding:16px;
+    }
+    .panel h2{
+      font-size:16px; font-weight:900; margin-bottom:10px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sum{
+      font-size:13px; color:var(--muted); font-weight:800;
+      padding:6px 10px; border-radius:999px; border:1px solid var(--line);
+      background:#fff;
+    }
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px 10px; border-bottom:1px solid var(--line); font-size:14px}
+    th{color:var(--muted); text-align:left; font-size:12px; letter-spacing:.3px; text-transform:uppercase}
+    td:last-child, th:last-child{text-align:right}
+    .note{color:var(--muted); font-size:12px; margin-top:10px; line-height:1.35}
+
+    .footer{
+      margin-top:16px;
+      background:var(--card);
+      border:1px dashed rgba(15,23,42,.18);
+      border-radius:18px;
+      padding:14px 16px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+
+    @media (max-width: 900px){
+      .cards{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column}
+      .actions{width:100%}
+    }
+
+    /* Modo impresión (PDF) */
+    @media print{
+      body{background:#fff;padding:0}
+      .btn{display:none}
+      .panel,.card{box-shadow:none}
+      .wrap{max-width:100%; padding:16px}
+    }
+  </style>
 </head>
 <body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Club Mariscal López • Resultados del Evento</h1>
+        <p>Resumen financiero con detalle de ingresos y egresos.</p>
+        <span class="tag" id="eventoTag">Evento 2026</span>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button class="btn" id="btnCopiar">Copiar resumen</button>
+      </div>
+    </header>
 
-  <h1>Control Financiero Mensual Valenzuela</h1>
+    <section class="cards">
+      <div class="card ing">
+        <div class="lbl">Ingresos</div>
+        <div class="val" id="tIngresos">Gs. 0</div>
+      </div>
+      <div class="card egr">
+        <div class="lbl">Egresos</div>
+        <div class="val" id="tEgresos">Gs. 0</div>
+      </div>
+      <div class="card sal">
+        <div class="lbl">Ganancia / Saldo</div>
+        <div class="val" id="tSaldo">Gs. 0</div>
+      </div>
+    </section>
 
-  <!-- CONTENEDOR DINÁMICO DE MESES -->
-  <main id="contenedor-meses"></main>
+    <section class="grid">
+      <div class="panel">
+        <h2>
+          <span>Detalle de Ingresos</span>
+          <span class="sum" id="sumIng">Total: Gs. 0</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Detalle</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tbIngresos"></tbody>
+        </table>
+        <div class="note">* Montos en guaraníes (Gs.).</div>
+      </div>
 
-  <!-- GRÁFICO -->
-  <section class="charts">
-    <canvas id="graficoResumen"></canvas>
-  </section>
+      <div class="panel">
+        <h2>
+          <span>Detalle de Egresos</span>
+          <span class="sum" id="sumEgr">Total: Gs. 0</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Detalle</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tbEgresos"></tbody>
+        </table>
+        <div class="note">* Podés agregar/editar conceptos en el objeto <b>datos</b> abajo.</div>
+      </div>
+    </section>
 
-  <!-- Script -->
-  <script src="app.js"></script>
+    <div class="footer">
+      <div><b>Observación:</b> Este reporte está armado en base a la planilla escrita (foto).</div>
+      <div id="marcaTiempo"></div>
+    </div>
+  </div>
 
+  <script>
+    // ✅ Datos (tu hoja)
+    const datos = {
+      evento: "Evento 2026",
+      ingresos: [
+        { concepto: "Adhesión", detalle: "335 uni", monto: 20100000 },
+        { concepto: "Entrada", detalle: "30 mil", monto: 1080000 },
+        { concepto: "Cantina", detalle: "", monto: 3500000 },
+        { concepto: "Trago", detalle: "", monto: 300000 },
+        { concepto: "Estacionamiento", detalle: "", monto: 560000 },
+        { concepto: "Alquiler silla + Picada", detalle: "", monto: 120000 },
+      ],
+      egresos: [
+        { concepto: "Carne", detalle: "140 kilos", monto: 6720000 },
+        { concepto: "Alquiler", detalle: "400 unidades tab", monto: 3225000 },
+        { concepto: "Mozo", detalle: "", monto: 600000 },
+        { concepto: "Parrillero", detalle: "", monto: 400000 },
+        { concepto: "Apa.", detalle: "", monto: 200000 },
+        { concepto: "Ensalada", detalle: "", monto: 325000 },
+        { concepto: "Basurero / Productos limpieza (det. / cepillo)", detalle: "", monto: 320000 },
+        { concepto: "Servilleta", detalle: "", monto: 50000 },
+        { concepto: "Pago limpieza baño", detalle: "", monto: 150000 },
+        { concepto: "Torta / bandejita / tenedor / vela / servilleta", detalle: "", monto: 300000 },
+        { concepto: "Cartulina / Marcador / etc.", detalle: "", monto: 30000 },
+        { concepto: "Carbón", detalle: "", monto: 80000 },
+      ]
+    };
+
+    // Helpers
+    const gs = (n) => "Gs. " + (n || 0).toLocaleString("es-ES");
+    const sum = (arr) => arr.reduce((a, x) => a + (Number(x.monto) || 0), 0);
+
+    // Render
+    document.getElementById("eventoTag").textContent = datos.evento;
+
+    const totalIng = sum(datos.ingresos);
+    const totalEgr = sum(datos.egresos);
+    const totalSal = totalIng - totalEgr;
+
+    document.getElementById("tIngresos").textContent = gs(totalIng);
+    document.getElementById("tEgresos").textContent = gs(totalEgr);
+    document.getElementById("tSaldo").textContent = gs(totalSal);
+
+    document.getElementById("sumIng").textContent = "Total: " + gs(totalIng);
+    document.getElementById("sumEgr").textContent = "Total: " + gs(totalEgr);
+
+    const tbIngresos = document.getElementById("tbIngresos");
+    const tbEgresos  = document.getElementById("tbEgresos");
+
+    tbIngresos.innerHTML = datos.ingresos.map(x => `
+      <tr>
+        <td><b>${x.concepto}</b></td>
+        <td style="color:#6b7280">${x.detalle || "-"}</td>
+        <td>${gs(x.monto)}</td>
+      </tr>
+    `).join("");
+
+    tbEgresos.innerHTML = datos.egresos.map(x => `
+      <tr>
+        <td><b>${x.concepto}</b></td>
+        <td style="color:#6b7280">${x.detalle || "-"}</td>
+        <td>${gs(x.monto)}</td>
+      </tr>
+    `).join("");
+
+    // Copiar resumen
+    document.getElementById("btnCopiar").addEventListener("click", async () => {
+      const txt =
+`${datos.evento}
+Ingresos: ${gs(totalIng)}
+Egresos: ${gs(totalEgr)}
+Ganancia: ${gs(totalSal)}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert("Resumen copiado ✅");
+      } catch(e){
+        alert("No se pudo copiar. Probá con Ctrl+C manual.");
+      }
+    });
+
+    // Marca de tiempo
+    const now = new Date();
+    document.getElementById("marcaTiempo").textContent =
+      "Generado: " + now.toLocaleString("es-ES");
+  </script>
 </body>
 </html>
